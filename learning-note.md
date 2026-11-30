@@ -1,0 +1,12 @@
+1. 
+-venv vs vm vs docker
+-installation docker
+-docker commands 
+(docker images, docker run ..., docker run -it python:3.13-slim)
+
+2.
+-working with images
+-finding and pulling images
+-tags vs digests (mutable vs immutable)
+-working with containers
+-docker run
