@@ -10,3 +10,4 @@
 -tags vs digests (mutable vs immutable)
 -working with containers
 -docker run
+-container lifecycle (created -> running -> paused -> exited -> removed)
