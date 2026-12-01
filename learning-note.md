@@ -11,3 +11,4 @@
 -working with containers
 -docker run
 -container lifecycle (created -> running -> paused -> exited -> removed)
+-work with container
