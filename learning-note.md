@@ -12,3 +12,6 @@
 -docker run
 -container lifecycle (created -> running -> paused -> exited -> removed)
 -work with container
+
+3.
+-docker file (FROM)
