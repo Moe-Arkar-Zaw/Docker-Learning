@@ -14,4 +14,4 @@
 -work with container
 
 3.
--docker file (FROM)
+-docker file (FROM, WORKDIR, COPY, ADD, RUN, CMD, ENTRYPOINT, ENV, ARG, EXPOSE, VOLUME, USER, LABEL, HEALTHCHECK, SHELL, STOPSIGNAL, ONBUILD)
