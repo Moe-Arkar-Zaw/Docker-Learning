@@ -1,3 +1,5 @@
+### Docker Guide
+
 1. 
 -venv vs vm vs docker
 -installation docker
@@ -21,3 +23,10 @@
 -commonly used service keys (image, build, command/entrypoint, ports, expose, environment/env_file, volumnes, networks, depends_on, restart, container health test, deploy.resources, profiles, secrets/configs, user, working_dir, read_only, cap_drop)
 -variables and .env files
 -depends _on and startup order
+----------------------------------
+
+### Youtube
+
+1.
+-docker ps -a (show all created containers)
+-docker ps (only show running containers)
