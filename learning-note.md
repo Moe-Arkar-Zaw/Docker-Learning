@@ -16,3 +16,6 @@
 3.
 -docker file (FROM, WORKDIR, COPY, ADD, RUN, CMD, ENTRYPOINT, ENV, ARG, EXPOSE, VOLUME, USER, LABEL, HEALTHCHECK, SHELL, STOPSIGNAL, ONBUILD)
 -writing efficient RUN instructions 
+-docker compose
+-essential compose commands
+-commonly used service keys
