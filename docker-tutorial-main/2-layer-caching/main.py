@@ -1,15 +1,15 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="hi-api")
+app = FastAPI(title="hit-api")
 
 
 @app.get("/")
+# Root Endpoint
 def root():
-    # Root Endpoint
     return {"message": "Hello from inside a container!"}
 
 
 @app.get("/health")
+# Health point check
 def health():
-    # Health Endpoint
     return {"status": "ok"}
