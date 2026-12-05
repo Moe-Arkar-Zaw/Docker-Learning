@@ -9,5 +9,6 @@ def root():
 
 
 @app.get("/health")
+# Health point check
 def health():
     return {"status": "ok"}

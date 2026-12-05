@@ -33,3 +33,6 @@
 -client-server architecture 
 -docker image (1.slim OS, 2.Runtime, 3.3rd-party apps, 4.App files, 5.Env & config)
 -pratical of my first docker container 
+
+2.
+-docker Layers
