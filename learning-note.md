@@ -36,3 +36,5 @@
 
 2.
 -docker Layers
+-Layers caching
+-volumne
