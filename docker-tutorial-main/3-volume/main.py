@@ -26,7 +26,7 @@ def health():
 @app.get("/count")
 def count():
     """Increment the counter, save it to a file, return it."""
-    DATA_DIR.mkdir(parents=True, exit_ok=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     new_count = read_count() + 1
     COUNT_FILE.write_text(str(new_count))
     return {"count": new_count, "stored_in": str(COUNT_FILE)}
