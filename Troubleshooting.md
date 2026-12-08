@@ -10,3 +10,5 @@ Solution:
 Workaround: Run "wsl --update" and restart PC; check virtualization is enabled; restart Docker Desktop.
 Verification: "docker version" shows Client and Server; pull completes.
 Notes: Enable "Start Docker Desktop when you sign in" to prevent this.
+
+### 2. 
