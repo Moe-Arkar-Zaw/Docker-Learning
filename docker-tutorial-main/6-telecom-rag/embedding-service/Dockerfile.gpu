@@ -9,7 +9,9 @@ ENV HF_HOME=/models \
     UV_BREAK_SYSTEM_PACKAGES=1 \
     UV_HTTP_TIMEOUT=120 \
     DEVICE=cuda \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    UV_BREAK_SYSTEM_PACKAGES=1 \
+    DEVICE=cuda
 
 RUN uv pip install --system huggingface_hub && \
     python -c "from huggingface_hub import snapshot_download; \
