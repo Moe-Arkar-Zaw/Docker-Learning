@@ -1,6 +1,6 @@
 FROM python:3.11-slim 
 
-COPY --from=ghrc.io/astral-sh/uv:0.6.14 /uv /usr/local/bin/uv 
+COPY --from=ghcr.io/astral-sh/uv:0.6.14 /uv /usr/local/bin/uv 
 
 WORKDIR /app 
 
@@ -16,7 +16,7 @@ ignore_patterns=['*.onnx', '*.h5', '*.ot', '*.msgpack', 'onnx/*', 'openvino/*'])
 
 COPY pyproject.toml uv.lock ./
 
-RUN --mount=type=cache, target=/root/.cache/uv \
+RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project 
 
 COPY . . 
