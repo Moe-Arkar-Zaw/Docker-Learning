@@ -6,7 +6,16 @@ services:
       context: ./embedding-service
     image: telecom-embeddings:cpu
     mem_limit: 3g
-  
+    environment:
+      # Model is already downloaded into the image (Dockerfile), so skip Hugging Face network calls
+      HF_HUB_OFFLINE: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
   chroma:
     image: chromadb/chroma:latest
     volumes:
@@ -26,8 +35,10 @@ services:
       CHROMA_HOST: chroma
       CHROMA_PORT: "8000"
     depends_on:
-      - embeddings
-      - chroma
+      embeddings:
+        condition: service_healthy   # wait until /health responds, not just "container started"
+      chroma:
+        condition: service_started
 
 volumes:
   chroma-data:
