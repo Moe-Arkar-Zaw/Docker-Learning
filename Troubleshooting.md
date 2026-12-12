@@ -1,4 +1,4 @@
-### 1.
+## 1.
 Environment: Windows, Docker Desktop (WSL 2), PowerShell, 2026-11-29
 Problem: docker pull failed; CLI could not connect to Docker engine.
 Error message: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
@@ -11,7 +11,7 @@ Workaround: Run "wsl --update" and restart PC; check virtualization is enabled; 
 Verification: "docker version" shows Client and Server; pull completes.
 Notes: Enable "Start Docker Desktop when you sign in" to prevent this.
 
-### 2.
+## 2.
 Environment: Windows, Docker Desktop (WSL 2), PowerShell, Docker Compose, 2026-12-10
 Problem: docker compose up --build failed; Compose rejected compose.yaml during validation.
 Error message: services.redis.volumes must be a array
@@ -24,7 +24,7 @@ Workaround: Use an editor with YAML support (e.g. the VS Code YAML / Docker exte
 Verification: "docker compose config" prints the full config without errors; containers start.
 Notes: YAML list items must be "- item" (dash + space). Compose reports only the first error, so the ports line failed next after the volumes fix. Always run "docker compose config" after editing.
 
-### 3.
+## 3.
 Environment: Windows, Docker Desktop (WSL 2), PowerShell, Docker Compose, 6-telecom-rag, 2026-12-12
 Problem: docker compose up failed to start rag-app; the host port could not be published.
 Error message: Error response from daemon: ports are not available: exposing port TCP 127.0.0.1:3001 -> 127.0.0.1:0: listen tcp4 127.0.0.1:3001: bind: An attempt was made to access a socket in a way forbidden by its access permissions.
@@ -37,7 +37,7 @@ Workaround: Keep port 3001 by restarting WinNAT in an admin terminal: "net stop 
 Verification: "docker compose ps" shows "127.0.0.1:8501->8501/tcp" for rag-app; http://127.0.0.1:8501 opens.
 Notes: "forbidden by its access permissions" on Windows usually means a reserved port, not a port already in use. To check whether a port is actually in use: "Get-NetTCPConnection -LocalPort <port>". Only the host side (left number) needs to change; the container port stays 8501.
 
-### 4.
+## 4.
 Environment: Windows, Docker Desktop (WSL 2), PowerShell, Docker Compose, 6-telecom-rag, 2026-12-12
 Problem: Embeddings service logged many HTTP 429 errors at startup, and the browser showed "can't reach the page" on localhost:8501.
 Error message: HTTP Error 429 thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main ... Retrying in 8s [Retry 5/5].
