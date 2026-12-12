@@ -51,3 +51,35 @@ Solution:
 Workaround: Remove the 429 warnings by creating a free token at huggingface.co and passing it to the embeddings service (e.g. "HF_TOKEN=..." in a .env file referenced by env_file). Don't commit the token.
 Verification: "Invoke-WebRequest http://127.0.0.1:8501/_stcore/health" returns "ok"; the Streamlit page loads in the browser.
 Notes: A warning in the logs isn't always the reason something failed. Check "docker compose ps" and each service's logs before changing anything. Treat 429 as fatal only if the service never reaches "startup complete".
+
+## 5.
+Environment: Windows, Docker Desktop (WSL 2), PowerShell, Docker Compose, 6-telecom-rag, 2026-12-12
+Problem: rag-app crashed with a Python traceback when calling the embeddings service.
+Error message: httpx.ConnectError: [Errno 111] Connection refused
+Cause: 
+1) The embeddings service loads the model BEFORE uvicorn starts listening on port 8001. While loading, it spent about a minute retrying Hugging Face (HTTP 429, see #4), so nothing was listening on port 8001 yet.
+2) "depends_on: - embeddings" only waits for the container to START, not for the app inside it to be READY. rag-app (or "docker compose run ... ingest") called http://embeddings:8001 too early and the connection was refused.
+Solution: 
+1) Skip the Hugging Face calls. The Dockerfile already downloads the model into the image, so add to the embeddings service:
+   environment:
+     HF_HUB_OFFLINE: "1"
+2) Add a healthcheck to embeddings (python-slim has no curl, so use Python):
+   healthcheck:
+     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+     interval: 5s
+     timeout: 5s
+     retries: 30
+     start_period: 10s
+3) Make rag-app wait for it:
+   depends_on:
+     embeddings:
+       condition: service_healthy
+     chroma:
+       condition: service_started
+4) Validate and restart: "docker compose config --quiet" then "docker compose up -d --build"
+Workaround: Wait until the embeddings logs show "Uvicorn running on http://0.0.0.0:8001" before using the app or running the ingest commands.
+Verification: 
+- "docker compose up" shows "embeddings Waiting -> Healthy -> rag-app Starting"
+- "docker compose ps" shows embeddings as "(healthy)"
+- From inside rag-app: docker compose exec rag-app python -c "import httpx; print(httpx.post('http://embeddings:8001/embed', json={'texts':['test']}).status_code)" prints 200
+Notes: "Connection refused" = the host was reachable but nothing was listening on that port yet (or the service had crashed). "Container started" doesn't mean "app ready", so use healthcheck + condition: service_healthy for services that depend on each other. With HF_HUB_OFFLINE=1 the log line "Could not reach the Hub ... offline mode is enabled" is expected. If you change EMBED_MODEL, download the new model in the Dockerfile too (or remove HF_HUB_OFFLINE), otherwise loading will fail.
