@@ -23,3 +23,31 @@ Solution:
 Workaround: Use an editor with YAML support (e.g. the VS Code YAML / Docker extensions) to highlight syntax errors before running.
 Verification: "docker compose config" prints the full config without errors; containers start.
 Notes: YAML list items must be "- item" (dash + space). Compose reports only the first error, so the ports line failed next after the volumes fix. Always run "docker compose config" after editing.
+
+### 3.
+Environment: Windows, Docker Desktop (WSL 2), PowerShell, Docker Compose, 6-telecom-rag, 2026-12-12
+Problem: docker compose up failed to start rag-app; the host port could not be published.
+Error message: Error response from daemon: ports are not available: exposing port TCP 127.0.0.1:3001 -> 127.0.0.1:0: listen tcp4 127.0.0.1:3001: bind: An attempt was made to access a socket in a way forbidden by its access permissions.
+Cause: Port 3001 was inside a Windows reserved (excluded) port range (2945-3044). Hyper-V / WSL 2 / WinNAT reserves these blocks, often different ones after each reboot. No other program was using the port; Windows simply forbids binding to it.
+Solution: 
+1) Check reserved ranges: "netsh interface ipv4 show excludedportrange protocol=tcp"
+2) Pick a host port outside those ranges and change the mapping in compose.yaml: "127.0.0.1:3001:8501" -> "127.0.0.1:8501:8501"
+3) Re-run "docker compose up --build"
+Workaround: Keep port 3001 by restarting WinNAT in an admin terminal: "net stop winnat" then "net start winnat" (briefly drops Docker/WSL networking; the port may be reserved again after a reboot).
+Verification: "docker compose ps" shows "127.0.0.1:8501->8501/tcp" for rag-app; http://127.0.0.1:8501 opens.
+Notes: "forbidden by its access permissions" on Windows usually means a reserved port, not a port already in use. To check whether a port is actually in use: "Get-NetTCPConnection -LocalPort <port>". Only the host side (left number) needs to change; the container port stays 8501.
+
+### 4.
+Environment: Windows, Docker Desktop (WSL 2), PowerShell, Docker Compose, 6-telecom-rag, 2026-12-12
+Problem: Embeddings service logged many HTTP 429 errors at startup, and the browser showed "can't reach the page" on localhost:8501.
+Error message: HTTP Error 429 thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main ... Retrying in 8s [Retry 5/5].
+Cause: 
+1) 429 = "Too Many Requests". Hugging Face rate-limits requests that don't use a token. The service still started ("Application startup complete") using the model it already had, so the error was not fatal.
+2) The retries delayed startup by about a minute, so the page was opened before the app was ready. "localhost" can also resolve to IPv6 (::1) while the port only listens on 127.0.0.1.
+Solution: 
+1) Check that all containers are Up: "docker compose ps -a"
+2) Check the app logs: "docker compose logs rag-app --tail 50" (look for "You can now view your Streamlit app")
+3) Open http://127.0.0.1:8501 (type http:// explicitly) and refresh once startup has finished
+Workaround: Remove the 429 warnings by creating a free token at huggingface.co and passing it to the embeddings service (e.g. "HF_TOKEN=..." in a .env file referenced by env_file). Don't commit the token.
+Verification: "Invoke-WebRequest http://127.0.0.1:8501/_stcore/health" returns "ok"; the Streamlit page loads in the browser.
+Notes: A warning in the logs isn't always the reason something failed. Check "docker compose ps" and each service's logs before changing anything. Treat 429 as fatal only if the service never reaches "startup complete".
